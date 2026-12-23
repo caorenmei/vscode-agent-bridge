@@ -29,7 +29,7 @@ Summary of `protocolVersion: 1`:
 
 ## Features & Keybinding
 
-- **`Ctrl+Alt+K`** (`Cmd+Alt+K` on macOS) / `Agent Bridge: Insert File Reference`: sends `@relative/path#Lx` (or DSH native chip + `(line N)` / `(lines A-B)` via `nativeReference`) to the selected target and **does not submit**.
+- **`Ctrl+Alt+K`** (`Cmd+Alt+K` on macOS) / `Agent Bridge: Insert File Reference`: sends `@relative/path#Lx` (or DSH native chip immediately followed by `#L<N>` / `#L<A>-<B>` via `nativeReference` with no space before `#L` and a trailing space after it) to the selected target and **does not submit**.
 - **Panel target radio + green/grey dots**: select `Opencode` or `DSH` in the `Agent Bridge` panel (click again for `none`/clipboard-only). Each button has an independent green (online `insert`-capable SSE sessions) or grey dot, updated immediately on session connect/disconnect plus a 3s poll. Target persists to `vscodeAgentBridge.agentTarget` (Global).
 - **Clipboard rule**: clipboard text is always the OpenCode-format reference with a trailing space. It is written when `copyToClipboard || !sent` (always on default `copyToClipboard: true`, and as a fallback whenever delivery fails when `copyToClipboard` is `false`). No success toast, never auto-submit.
 - **History view**: session-scoped history (`vscodeAgentBridge.history`, max 500 items), multi-select / Shift-range / Ctrl+A, Reverse Order, drag-and-drop reordering, **Copy Selected** (OpenCode format), Delete Selected, Clear All.
@@ -67,7 +67,7 @@ No legacy `sendToTui` or `opencodeBridge.*` keys are contributed.
 npm install
 npm run check                 # strict TypeScript check (noEmit)
 npm test                      # build + node:test suite (tests/*.test.cjs)
-npm run install-extension     # build and install to ~/.vscode/extensions/local.vscode-agent-bridge-0.1.0
+npm run install-extension     # build and install to ~/.vscode/extensions/local.vscode-agent-bridge-0.1.1
 npm run install-extension -- --remove-legacy   # also remove legacy local.my-vscode-agent-bridge-* / opencode-bridge-* / cao-agent-bridge-*
 ```
 

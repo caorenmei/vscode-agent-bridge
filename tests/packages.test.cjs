@@ -21,7 +21,7 @@ test('standalone VS Code extension manifest has the new identity, layout and com
   assert.equal(manifest.displayName, 'Agent Bridge');
   assert.equal(manifest.description, 'Send file and line references from VS Code to OpenCode or DSH over one local bridge protocol.');
   assert.equal(manifest.publisher, 'local');
-  assert.equal(manifest.version, '0.1.0');
+  assert.equal(manifest.version, '0.1.1');
   assert.equal(manifest.license, 'MIT');
   assert.equal(manifest.icon, 'images/icon.png');
   assert.deepEqual(manifest.keywords, ['vscode', 'opencode', 'dsh', 'agent-bridge', 'ai']);
@@ -98,7 +98,7 @@ test('install script copies out/ layout to temp extensions dir and cleans versio
   const extensionsDir = makeTempDir('agent-bridge-ext-');
   t.after(() => fs.rmSync(extensionsDir, { recursive: true, force: true }));
 
-  const targetDir = path.join(extensionsDir, 'local.vscode-agent-bridge-0.1.0');
+  const targetDir = path.join(extensionsDir, 'local.vscode-agent-bridge-0.1.1');
   const olderDir = path.join(extensionsDir, 'local.vscode-agent-bridge-0.0.5');
   const legacyMine = path.join(extensionsDir, 'local.my-vscode-agent-bridge-0.0.1');
   const legacyOpencode = path.join(extensionsDir, 'local.opencode-bridge-0.0.1');
@@ -160,7 +160,7 @@ test('install script copies out/ layout to temp extensions dir and cleans versio
     env: { ...process.env, VSCODE_EXTENSIONS_DIR: envDir }
   });
   assert.equal(run3.status, 0, `env override install failed: ${run3.stderr}`);
-  assert.ok(fs.existsSync(path.join(envDir, 'local.vscode-agent-bridge-0.1.0', 'out', 'extension.js')));
+  assert.ok(fs.existsSync(path.join(envDir, 'local.vscode-agent-bridge-0.1.1', 'out', 'extension.js')));
 
   // Run 4: missing build output produces a clear failure telling user to build.
   const fakeRepo = makeTempDir('agent-bridge-fake-repo-');

@@ -433,7 +433,7 @@ Server 向 Connector 推送一次文件/行号引用插入请求：
 SSE 原文示例（多行选区、路径含空格）：
 ```text
 event: insert
-data: {"requestId":"a111...","deliveryId":"b222...","expiresAt":1766500004000,"filePath":"D:\\my repo\\src\\a.ts","relativePath":"src/a.ts","workspaceFolder":"D:\\my repo","lineStart":12,"lineEnd":30,"opencodeText":"@src/a.ts#L12-30","text":"@\"D:\\my repo\\src\\a.ts\" (lines 12-30)","nativeReference":{"mention":"@\"D:\\my repo\\src\\a.ts\"","label":"a.ts","lineText":"(lines 12-30)"}}
+data: {"requestId":"a111...","deliveryId":"b222...","expiresAt":1766500004000,"filePath":"D:\\my repo\\src\\a.ts","relativePath":"src/a.ts","workspaceFolder":"D:\\my repo","lineStart":12,"lineEnd":30,"opencodeText":"@src/a.ts#L12-30","text":"@\"D:\\my repo\\src\\a.ts\"#L12-30","nativeReference":{"mention":"@\"D:\\my repo\\src\\a.ts\"","label":"a.ts","lineText":"#L12-30"}}
 
 ```
 （实际 wire 格式为单行紧凑 JSON，上面仅为排版展示对象结构；SSE `data:` 值内不含未转义换行。）
@@ -465,15 +465,15 @@ data: {"requestId":"a111...","deliveryId":"b222...","expiresAt":1766500004000,"f
 - 第 12–30 行：`"@src/a.ts#L12-30"`
 
 **`text` 与 `nativeReference` 生成规则**（`buildDshReference`）：
-1. `lineText`（行号纯文本，**本身不含前导空格**）：
+1. `lineText`（行号纯文本，**本身不含前导或尾随空格**）：
    - 无选区：`""`
-   - 单行：`"(line 12)"`
-   - 多行：`"(lines 12-30)"`
-2. `suffix`：`lineText` 非空时为 `" " + lineText`，否则为 `""`。
+   - 单行：`"#L12"`
+   - 多行：`"#L12-30"`
+2. `suffix`：`lineText`（路径与 `#L` 之间不加空格）。
 3. `nativePath`：若 `filePath` 匹配 Windows 盘符（`^[a-zA-Z]:[\\/]`），将所有 `/` 替换为 `\` 并把盘符大写；其它情况保持原 `filePath`。
 4. 若 `nativePath` 含控制字符（`\u0000-\u001f`、`\u007f-\u009f`）或双引号 `"`：
    - **不输出** `nativeReference` 字段；
-   - `text` = `` "`" + relativePath中反引号替换为\`后的值 + "`" + suffix ``（反引号代码格式回退，例如 `` `bad"name.ts` (line 3) ``）。
+   - `text` = `` "`" + relativePath中反引号替换为\`后的值 + "`" + suffix ``（反引号代码格式回退，例如 `` `bad"name.ts`#L3 ``）。
 5. 否则正常生成：
    - `mention`：`nativePath` 含任意空白字符（`/\s/`）时为 `@"<nativePath>"`，否则为 `@<nativePath>`。
    - `label`（hint）：`nativePath` 的文件 basename（最后一段，不含目录）。
@@ -485,12 +485,12 @@ data: {"requestId":"a111...","deliveryId":"b222...","expiresAt":1766500004000,"f
 | 场景 | `opencodeText` | `text` | `nativeReference` |
 | --- | --- | --- | --- |
 | `D:\repo\src\a.ts` 无选区 | `"@src/a.ts"` | `"@D:\\repo\\src\\a.ts"` | `{"mention":"@D:\\repo\\src\\a.ts","label":"a.ts","lineText":""}` |
-| 同上第 12 行 | `"@src/a.ts#L12"` | `"@D:\\repo\\src\\a.ts (line 12)"` | `{"mention":"@D:\\repo\\src\\a.ts","label":"a.ts","lineText":"(line 12)"}` |
-| `D:\repo\my file.ts` 3–4 行 | `"@my file.ts#L3-4"` | `'@"D:\\repo\\my file.ts" (lines 3-4)'` | `{"mention":"@\"D:\\repo\\my file.ts\"","label":"my file.ts","lineText":"(lines 3-4)"}` |
+| 同上第 12 行 | `"@src/a.ts#L12"` | `"@D:\\repo\\src\\a.ts#L12"` | `{"mention":"@D:\\repo\\src\\a.ts","label":"a.ts","lineText":"#L12"}` |
+| `D:\repo\my file.ts` 3–4 行 | `"@my file.ts#L3-4"` | `'@"D:\\repo\\my file.ts"#L3-4'` | `{"mention":"@\"D:\\repo\\my file.ts\"","label":"my file.ts","lineText":"#L3-4"}` |
 
 Connector 使用约定：
 - OpenCode 连接器直接使用 `opencodeText`（在其输入框逻辑后追加尾随空格 `" "`）。
-- DSH 连接器使用 `text` 作为普通文本回退，并在 `nativeReference` 存在时优先尝试原生 chip（`mention`/`label`/`lineText`），其中 DSH Host 内部转发时 **SHOULD** 按目标浏览器订阅者工作目录重算 `label`（属 DSH 内部优化，不影响 wire `ref`）。
+- DSH 连接器使用 `text` 作为普通文本回退（插入时尾部追加 `" "`），并在 `nativeReference` 存在时优先尝试原生 chip（`mention`/`label`/`lineText`）：插入 chip 后将 chip 自动空格替换为 `lineText + " "`（所以 chip 与 `#L...` 紧贴无空格、行号后带一个空格；`lineText` 为空则只插 chip）。其中 DSH Host 内部转发时 **SHOULD** 按目标浏览器订阅者工作目录重算 `label`（属 DSH 内部优化，不影响 wire `ref`）。
 - 其它第三方连接器可忽略 `nativeReference` 和 `text`，直接基于 `filePath`/`relativePath`/`lineStart`/`lineEnd` 自行格式化，或使用 `opencodeText` 作为通用 `@` 提及文本。
 
 ---
@@ -713,7 +713,7 @@ data: {"sessionId":"7c9e...","protocolVersion":1,"heartbeatMs":15000}
 **4. 用户在 VS Code 选中第 12–30 行按下 `Ctrl+Alt+K`（目标选 `opencode`），Server 在同一条 SSE 流推送**：
 ```text
 event: insert
-data: {"requestId":"req-uuid-1","deliveryId":"del-uuid-1","expiresAt":1766500004000,"filePath":"D:\\repo\\src\\a.ts","relativePath":"src/a.ts","workspaceFolder":"D:\\repo","lineStart":12,"lineEnd":30,"opencodeText":"@src/a.ts#L12-30","text":"@D:\\repo\\src\\a.ts (lines 12-30)","nativeReference":{"mention":"@D:\\repo\\src\\a.ts","label":"a.ts","lineText":"(lines 12-30)"}}
+data: {"requestId":"req-uuid-1","deliveryId":"del-uuid-1","expiresAt":1766500004000,"filePath":"D:\\repo\\src\\a.ts","relativePath":"src/a.ts","workspaceFolder":"D:\\repo","lineStart":12,"lineEnd":30,"opencodeText":"@src/a.ts#L12-30","text":"@D:\\repo\\src\\a.ts#L12-30","nativeReference":{"mention":"@D:\\repo\\src\\a.ts","label":"a.ts","lineText":"#L12-30"}}
 
 ```
 

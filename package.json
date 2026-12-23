@@ -3,7 +3,7 @@
   "displayName": "Agent Bridge",
   "description": "Send file and line references from VS Code to OpenCode or DSH over one local bridge protocol.",
   "publisher": "local",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "icon": "images/icon.png",
   "keywords": [

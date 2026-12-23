@@ -41,11 +41,11 @@ test('DSH references use a native absolute mention plus separate line text', () 
   assert.equal(formatDshReference('D:\\repo\\src\\app.ts', 'src/app.ts'), '@D:\\repo\\src\\app.ts');
   assert.equal(
     formatDshReference('D:\\repo\\src\\app.ts', 'src/app.ts', { startLine: 7, endLine: 7 }),
-    '@D:\\repo\\src\\app.ts (line 7)'
+    '@D:\\repo\\src\\app.ts#L7'
   );
   assert.equal(
     formatDshReference('D:\\repo\\src\\app.ts', 'src/app.ts', { startLine: 7, endLine: 12 }),
-    '@D:\\repo\\src\\app.ts (lines 7-12)'
+    '@D:\\repo\\src\\app.ts#L7-12'
   );
 });
 
@@ -53,10 +53,10 @@ test('DSH native reference parts keep a short label and a separate line suffix',
   assert.deepEqual(
     buildDshReference('d:/repo/src/app.ts', 'src/app.ts', { startLine: 7, endLine: 12 }),
     {
-      text: '@D:\\repo\\src\\app.ts (lines 7-12)',
+      text: '@D:\\repo\\src\\app.ts#L7-12',
       mention: '@D:\\repo\\src\\app.ts',
       label: 'app.ts',
-      lineText: '(lines 7-12)'
+      lineText: '#L7-12'
     }
   );
   assert.deepEqual(
@@ -73,11 +73,11 @@ test('DSH native reference parts keep a short label and a separate line suffix',
 test('DSH references quote whitespace and fall back when the mention grammar cannot carry a path', () => {
   assert.equal(
     formatDshReference('D:\\repo\\my file.ts', 'my file.ts', { startLine: 3, endLine: 4 }),
-    '@"D:\\repo\\my file.ts" (lines 3-4)'
+    '@"D:\\repo\\my file.ts"#L3-4'
   );
   assert.equal(
     formatDshReference('D:\\repo\\bad"name.ts', 'bad"name.ts', { startLine: 3, endLine: 3 }),
-    '`bad"name.ts` (line 3)'
+    '`bad"name.ts`#L3'
   );
   assert.equal(
     formatDshReference('D:\\repo\\tick`name.ts', 'tick`name.ts'),
@@ -85,7 +85,7 @@ test('DSH references quote whitespace and fall back when the mention grammar can
   );
   assert.deepEqual(
     buildDshReference('D:\\repo\\bad"name.ts', 'dir/bad`tick.ts', { startLine: 5, endLine: 8 }),
-    { text: '`dir/bad\\`tick.ts` (lines 5-8)', lineText: '(lines 5-8)' }
+    { text: '`dir/bad\\`tick.ts`#L5-8', lineText: '#L5-8' }
   );
   const controlPart = buildDshReference('D:\\repo\\bad\u0001name.ts', 'bad.ts');
   assert.equal(controlPart.mention, undefined);

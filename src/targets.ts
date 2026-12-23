@@ -83,8 +83,8 @@ export function formatClipboardReferences(references: readonly string[]): string
 
 function dshLineText(range: ReferenceRange | undefined): string {
   if (!range) return '';
-  if (range.startLine === range.endLine) return `(line ${range.startLine})`;
-  return `(lines ${range.startLine}-${range.endLine})`;
+  if (range.startLine === range.endLine) return `#L${range.startLine}`;
+  return `#L${range.startLine}-${range.endLine}`;
 }
 
 function dshNativePath(absolutePath: string): string {
@@ -111,7 +111,7 @@ export function buildDshReference(
   range?: ReferenceRange
 ): DshReferenceParts {
   const lineText = dshLineText(range);
-  const suffix = lineText ? ` ${lineText}` : '';
+  const suffix = lineText;
   const nativePath = dshNativePath(absolutePath);
   if (/[\u0000-\u001f\u007f-\u009f"]/.test(nativePath)) {
     return {

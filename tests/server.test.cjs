@@ -753,11 +753,11 @@ test('full delivery: insert wire shape, ack ok:true settles once, no line fields
   assert.equal(insert.lineStart, 12);
   assert.equal(insert.lineEnd, 30);
   assert.equal(insert.opencodeText, '@src/a.ts#L12-30');
-  assert.equal(insert.text, '@"D:\\my repo\\src\\a.ts" (lines 12-30)');
+  assert.equal(insert.text, '@"D:\\my repo\\src\\a.ts"#L12-30');
   assert.deepEqual(insert.nativeReference, {
     mention: '@"D:\\my repo\\src\\a.ts"',
     label: 'a.ts',
-    lineText: '(lines 12-30)'
+    lineText: '#L12-30'
   });
   assert.ok(typeof insert.requestId === 'string' && insert.requestId.length >= 1 && insert.requestId.length <= 200);
   assert.ok(typeof insert.deliveryId === 'string' && insert.deliveryId.length >= 1 && insert.deliveryId.length <= 200);
@@ -808,8 +808,8 @@ test('full delivery: insert wire shape, ack ok:true settles once, no line fields
   });
   const insert3 = (await client.nextEvent('insert')).json;
   assert.equal(insert3.opencodeText, '@x.ts#L5');
-  assert.equal(insert3.text, '@D:\\repo\\x.ts (line 5)');
-  assert.deepEqual(insert3.nativeReference, { mention: '@D:\\repo\\x.ts', label: 'x.ts', lineText: '(line 5)' });
+  assert.equal(insert3.text, '@D:\\repo\\x.ts#L5');
+  assert.deepEqual(insert3.nativeReference, { mention: '@D:\\repo\\x.ts', label: 'x.ts', lineText: '#L5' });
   await postAck(server, { deliveryId: insert3.deliveryId, requestId: insert3.requestId, ok: true });
   assert.equal((await p3).delivered, true);
 });

@@ -75,12 +75,12 @@
   | 场景 | OpenCode 标准（`opencodeText` / 剪贴板） | DSH 文本（`text`） | `nativeReference`（可安全表达时） |
   | --- | --- | --- | --- |
   | `D:\repo\src\a.ts` 无选区 | `@src/a.ts` | `@D:\repo\src\a.ts` | `{"mention":"@D:\\repo\\src\\a.ts","label":"a.ts","lineText":""}` |
-  | 同上第 12 行 | `@src/a.ts#L12` | `@D:\repo\src\a.ts (line 12)` | `lineText: "(line 12)"` |
-  | `D:\repo\my repo\a.ts` 12–30 行 | `@my repo/a.ts#L12-30` | `@"D:\repo\my repo\a.ts" (lines 12-30)` | `mention` 带双引号，`label: "a.ts"`，`lineText: "(lines 12-30)"` |
-  | 路径含 `"` 或控制字符 | 仍用 `@rel` | 反引号回退 `` `rel` (line N) ``（相对路径中的 `` ` `` 转义为 `` \` ``） | **省略** `nativeReference` |
+  | 同上第 12 行 | `@src/a.ts#L12` | `@D:\repo\src\a.ts#L12` | `lineText: "#L12"` |
+  | `D:\repo\my repo\a.ts` 12–30 行 | `@my repo/a.ts#L12-30` | `@"D:\repo\my repo\a.ts"#L12-30` | `mention` 带双引号，`label: "a.ts"`，`lineText: "#L12-30"` |
+  | 路径含 `"` 或控制字符 | 仍用 `@rel` | 反引号回退 `` `rel`#LN ``（相对路径中的 `` ` `` 转义为 `` \` ``） | **省略** `nativeReference` |
 
   - Windows 盘符路径统一规范为盘符大写 + `\`（如 `d:/repo/a.ts` → `D:\repo\a.ts`）。
-  - `lineText` 本身不含前导空格（`""` / `"(line 12)"` / `"(lines 12-30)"`），`text` 为 `mention + " " + lineText`（有行号时）。
+  - `lineText` 本身不含前后空格（`""` / `"#L12"` / `"#L20-24"`），`text` 为 `mention + lineText`（路径与 `#L` 之间无空格）。DSH 原生 chip 插入时会将 chip 后的自动空格替换为 `lineText + ' '`，因此 chip 与 `#L20-24` 紧贴、行号末尾带一个空格。
   - `label` 为原生路径 basename，供 DSH 原生 chip 显示；`insert` 事件同时携带 `opencodeText`、`text` 与可选 `nativeReference`。
 - **历史记录面板**：
   - 记录本次 VS Code 会话内的插入历史（`globalState` 键 `vscodeAgentBridge.history`，按 `vscode.env.sessionId` 隔离，上限 `500` 条）。
@@ -127,7 +127,7 @@ npm run build
 npm run install-extension
 ```
 
-`scripts/install-extension.mjs` 会将构建产物复制为真实目录 `<extensionsDir>/local.vscode-agent-bridge-0.1.0/`，保留 `out/` 目录结构（对应 `"main": "./out/extension.js"`），并自动删除同 ID 的旧版本目录。
+`scripts/install-extension.mjs` 会将构建产物复制为真实目录 `<extensionsDir>/local.vscode-agent-bridge-0.1.1/`，保留 `out/` 目录结构（对应 `"main": "./out/extension.js"`），并自动删除同 ID 的旧版本目录。
 
 可选参数与环境变量：
 
