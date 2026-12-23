@@ -1,0 +1,126 @@
+{
+  "name": "vscode-agent-bridge",
+  "displayName": "Agent Bridge",
+  "description": "Send file and line references from VS Code to OpenCode or DSH over one local bridge protocol.",
+  "publisher": "local",
+  "version": "0.1.0",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "keywords": [
+    "vscode",
+    "opencode",
+    "dsh",
+    "agent-bridge",
+    "ai"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "vscodeAgentBridge.insertFileReference",
+        "title": "Agent Bridge: Insert File Reference"
+      },
+      {
+        "command": "vscodeAgentBridge.showHistory",
+        "title": "Agent Bridge: Show Insert History"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "vscodeAgentBridge.insertFileReference",
+        "key": "ctrl+alt+k",
+        "mac": "cmd+alt+k"
+      }
+    ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "vscodeAgentBridgePanel",
+          "title": "Agent Bridge",
+          "icon": "$(history)"
+        }
+      ]
+    },
+    "views": {
+      "vscodeAgentBridgePanel": [
+        {
+          "type": "webview",
+          "id": "vscodeAgentBridge.history",
+          "name": "Agent Bridge"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Agent Bridge",
+      "properties": {
+        "vscodeAgentBridge.agentTarget": {
+          "type": "string",
+          "enum": [
+            "opencode",
+            "dsh",
+            "none"
+          ],
+          "enumDescriptions": [
+            "Send references to connected OpenCode sessions that match the file workspace.",
+            "Send references to connected DSH sessions.",
+            "Do not send to any agent; use the clipboard only."
+          ],
+          "default": "opencode",
+          "description": "Agent whose input receives Ctrl+Alt+K references. Select one in the Agent Bridge panel, or click the selected radio again for clipboard-only mode."
+        },
+        "vscodeAgentBridge.copyToClipboard": {
+          "type": "boolean",
+          "default": true,
+          "description": "Copy the OpenCode-format reference to the clipboard on Ctrl+Alt+K. The clipboard is also written whenever delivery to the selected agent fails."
+        },
+        "vscodeAgentBridge.port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "default": 0,
+          "description": "Preferred local loopback port on 127.0.0.1. 0 picks an ephemeral port; if the preferred port is occupied the bridge falls back to an ephemeral port."
+        },
+        "vscodeAgentBridge.deliveryTimeoutMs": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 30000,
+          "default": 4000,
+          "description": "Overall time budget in milliseconds for delivering one reference across candidate sessions."
+        },
+        "vscodeAgentBridge.candidateAckTimeoutMs": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 30000,
+          "default": 2000,
+          "description": "Maximum time in milliseconds to wait for one candidate session to acknowledge an insert before timing out."
+        },
+        "vscodeAgentBridge.discoveryDir": {
+          "type": "string",
+          "default": "",
+          "description": "Directory where <pid>.json bridge descriptors are written. Leave empty to use VSCODE_AGENT_BRIDGE_DISCOVERY_DIR or ~/.vscode-agent-bridge/ide."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -w -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/targets.test.cjs tests/server.test.cjs tests/packages.test.cjs",
+    "install-extension": "npm run build && node scripts/install-extension.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "~5.9.3"
+  }
+}
